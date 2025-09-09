@@ -1,0 +1,1442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PHICA: Prambanan Historical and Cultural Adventure</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* Custom Styles */
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f8f0e3 0%, #e8d6c9 100%); /* Soft, cultural background */
+            color: #4a2c2a; /* Dark brown text for cultural feel */
+            overflow-x: hidden; /* Prevent horizontal scroll */
+        }
+        h1, h2, h3, h4 {
+            font-family: 'Playfair Display', serif; /* Elegant headings */
+        }
+        .cultural-bg {
+            background: linear-gradient(135deg, #d4a76a 0%, #8b5a2b 100%); /* Golden brown gradient */
+        }
+        .temple-pattern {
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect width="100" height="100" fill="none"/><path d="M20,20 L80,20 L80,80 L20,80 Z" stroke="%23d4a76a" stroke-width="2" fill="none"/><circle cx="50" cy="50" r="15" stroke="%23d4a76a" stroke-width="2" fill="none"/></svg>');
+            background-size: 200px;
+            opacity: 0.1;
+        }
+        .shadow-cultural {
+            box-shadow: 0 10px 30px rgba(139, 90, 43, 0.3); /* Soft, warm shadow */
+        }
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #f8f0e3 0%, #e8d6c9 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 1s ease-out, visibility 1s ease-out;
+            opacity: 1;
+            visibility: visible;
+        }
+        .loading-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+        .spinner {
+            border: 8px solid rgba(139, 90, 43, 0.2);
+            border-top: 8px solid #8b5a2b;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .fade-in {
+            animation: fadeIn 1s ease-in forwards;
+            opacity: 0;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Timeline specific styles - MODERNIZED */
+        .timeline {
+            position: relative;
+            padding: 40px 0; /* Increased padding for more space */
+            max-width: 1000px; /* Max width for better readability on large screens */
+            margin: 0 auto; /* Center the timeline */
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 0;
+            width: 4px; /* Thicker line */
+            height: 100%;
+            background: linear-gradient(to bottom, #d4a76a, #8b5a2b); /* Gradient line */
+            transform: translateX(-50%);
+            border-radius: 2px;
+        }
+
+        .timeline-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 60px; /* Increased margin between items */
+            position: relative;
+            opacity: 0; /* Start hidden for animation */
+            transform: translateY(40px); /* Start slightly below for animation */
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out; /* Smooth transition */
+        }
+
+        .timeline-item.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .timeline-item:nth-child(odd) {
+            flex-direction: row-reverse;
+        }
+
+        .timeline-item-content {
+            width: 45%;
+            background: #fff;
+            padding: 25px; /* Increased padding */
+            border-radius: 12px; /* More rounded corners */
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15); /* Stronger, softer shadow */
+            position: relative;
+            transition: transform 0.3s ease, box-shadow 0.3s ease; /* Hover effect */
+        }
+
+        .timeline-item-content:hover {
+            transform: translateY(-5px); /* Lift on hover */
+            box-shadow: 0 12px 35px rgba(0,0,0,0.25); /* Enhanced shadow on hover */
+        }
+
+        .timeline-item-content::before {
+            content: '';
+            position: absolute;
+            top: 30px; /* Adjusted position for the arrow */
+            width: 0;
+            height: 0;
+            border-style: solid;
+        }
+
+        .timeline-item:nth-child(even) .timeline-item-content::before {
+            border-width: 15px 0 15px 15px; /* Larger arrow */
+            border-color: transparent transparent transparent #fff;
+            right: -15px; /* Adjusted position */
+        }
+
+        .timeline-item:nth-child(odd) .timeline-item-content::before {
+            border-width: 15px 15px 15px 0; /* Larger arrow */
+            border-color: transparent #fff transparent transparent;
+            left: -15px; /* Adjusted position */
+        }
+
+        .timeline-item-dot {
+            position: absolute;
+            left: 50%;
+            top: 35px; /* Adjusted position to align with content arrow */
+            width: 28px; /* Larger dot */
+            height: 28px; /* Larger dot */
+            background: #8b5a2b;
+            border-radius: 50%;
+            transform: translateX(-50%);
+            z-index: 2; /* Ensure dot is above the line */
+            border: 4px solid #f8f0e3; /* Thicker border */
+            box-shadow: 0 0 0 4px rgba(139, 90, 43, 0.3); /* Subtle glow around dot */
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+
+        .timeline-item-dot:hover {
+            background-color: #d4a76a; /* Change color on hover */
+            border-color: #fff;
+        }
+
+        .timeline-item-year {
+            position: absolute;
+            top: 25px; /* Adjusted position */
+            width: 120px; /* Wider year box */
+            text-align: center;
+            font-weight: 700; /* Bolder font */
+            color: #d4a76a; /* Golden brown color */
+            font-size: 1.4em; /* Larger font size */
+            z-index: 1;
+            background-color: #f8f0e3; /* Light background for year */
+            padding: 5px 10px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .timeline-item:nth-child(even) .timeline-item-year {
+            left: calc(50% + 40px); /* Adjusted position */
+        }
+
+        .timeline-item:nth-child(odd) .timeline-item-year {
+            right: calc(50% + 40px); /* Adjusted position */
+        }
+
+        /* Responsive adjustments for timeline - MODERNIZED */
+        @media (max-width: 768px) {
+            .timeline::before {
+                left: 20px;
+                transform: translateX(0);
+            }
+            .timeline-item {
+                flex-direction: column !important;
+                align-items: flex-start;
+                margin-bottom: 40px; /* Slightly reduced margin for mobile */
+            }
+            .timeline-item-content {
+                width: calc(100% - 60px);
+                margin-left: 60px;
+                padding: 20px; /* Slightly reduced padding for mobile */
+            }
+            .timeline-item-content::before {
+                left: 45px !important; /* Adjusted arrow position */
+                top: 25px; /* Adjusted arrow position */
+                border-width: 12px 12px 12px 0 !important; /* Smaller arrow for mobile */
+            }
+            .timeline-item-dot {
+                left: 20px;
+                top: 30px; /* Adjusted dot position */
+                width: 24px; /* Slightly smaller dot for mobile */
+                height: 24px; /* Slightly smaller dot for mobile */
+                border: 3px solid #f8f0e3;
+                box-shadow: 0 0 0 3px rgba(139, 90, 43, 0.3);
+            }
+            .timeline-item-year {
+                position: static;
+                text-align: left;
+                margin-left: 60px;
+                margin-bottom: 10px;
+                font-size: 1.1em; /* Smaller font for mobile */
+                width: auto; /* Auto width for year on mobile */
+                padding: 3px 8px;
+            }
+        }
+
+        /* Chatbot Styles */
+        .chatbot-button {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: #8b5a2b; /* Cultural brown */
+            color: white;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2em;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            z-index: 1000;
+            transition: transform 0.3s ease;
+        }
+        .chatbot-button:hover {
+            transform: scale(1.1);
+        }
+        .chatbot-window {
+            position: fixed;
+            bottom: 90px;
+            right: 20px;
+            width: 350px;
+            height: 450px;
+            background-color: #fff;
+            border-radius: 10px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            z-index: 999;
+            transform: translateY(20px);
+            opacity: 0;
+            visibility: hidden;
+            transition: transform 0.3s ease, opacity 0.3s ease, visibility 0.3s ease;
+        }
+        .chatbot-window.open {
+            transform: translateY(0);
+            opacity: 1;
+            visibility: visible;
+        }
+        .chatbot-header {
+            background-color: #d4a76a; /* Golden brown */
+            color: white;
+            padding: 15px;
+            font-weight: bold;
+            border-top-left-radius: 10px;
+            border-top-right-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .chatbot-header .close-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5em;
+            cursor: pointer;
+        }
+        .chatbot-messages {
+            flex-grow: 1;
+            padding: 15px;
+            overflow-y: auto;
+            background-color: #f8f0e3; /* Soft background */
+        }
+        .chatbot-messages .message {
+            margin-bottom: 10px;
+            padding: 8px 12px;
+            border-radius: 15px;
+            max-width: 80%;
+        }
+        .chatbot-messages .message.user {
+            background-color: #8b5a2b; /* Dark brown for user */
+            color: white;
+            align-self: flex-end;
+            margin-left: auto;
+        }
+        .chatbot-messages .message.bot {
+            background-color: #e8d6c9; /* Lighter brown for bot */
+            color: #4a2c2a;
+            align-self: flex-start;
+            margin-right: auto;
+        }
+        .chatbot-input {
+            display: flex;
+            padding: 15px;
+            border-top: 1px solid #eee;
+            background-color: #fff;
+        }
+        .chatbot-input input {
+            flex-grow: 1;
+            border: 1px solid #ccc;
+            border-radius: 20px;
+            padding: 8px 15px;
+            margin-right: 10px;
+            font-family: 'Poppins', sans-serif;
+        }
+        .chatbot-input button {
+            background-color: #d4a76a; /* Golden brown */
+            color: white;
+            border: none;
+            border-radius: 20px;
+            padding: 8px 15px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        .chatbot-input button:hover {
+            background-color: #8b5a2b;
+        }
+
+        /* Language selection flags in header */
+        .language-flags {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            gap: 10px;
+            z-index: 20; /* Ensure flags are above other header elements */
+        }
+        .language-flags button {
+            background: none;
+            border: none;
+            padding: 0;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+        .language-flags button:hover {
+            transform: scale(1.1);
+        }
+        .language-flags img {
+            width: 30px; /* Adjust flag size as needed */
+            height: 20px;
+            border: 1px solid rgba(255,255,255,0.5);
+            border-radius: 3px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        /* Quiz specific styles */
+        .quiz-question {
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: #fdfbf7; /* Lighter background for questions */
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .quiz-options label {
+            display: flex; /* Use flex for better alignment of radio and text */
+            align-items: center;
+            margin-bottom: 10px;
+            cursor: pointer;
+            padding: 10px;
+            background-color: #f8f0e3;
+            border-radius: 5px;
+            transition: background-color 0.2s ease;
+        }
+        .quiz-options label:hover {
+            background-color: #e8d6c9;
+        }
+        .quiz-options input[type="radio"] {
+            margin-right: 10px;
+            /* Adjust size if needed */
+            width: 18px;
+            height: 18px;
+        }
+        .quiz-result {
+            margin-top: 20px;
+            padding: 20px;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .quiz-result .correct-answer-text {
+            color: #28a745; /* Green for correct */
+            font-weight: bold;
+        }
+        .quiz-result .incorrect-answer-text {
+            color: #dc3545; /* Red for incorrect */
+            font-weight: bold;
+        }
+        .quiz-result .user-answer-correct {
+            color: #28a745;
+            font-weight: bold;
+        }
+        .quiz-result .user-answer-incorrect {
+            color: #dc3545;
+            font-weight: bold;
+        }
+
+        /* --- MODERN ANIMATION CSS --- */
+
+        /* General entry animation for sections */
+        .animate-entry {
+            opacity: 0;
+            transform: translateY(30px) scale(0.95);
+            filter: blur(5px);
+            transition: opacity 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+                        transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+                        filter 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .animate-entry.is-visible {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            filter: blur(0);
+        }
+
+        /* Navigation link active/click effect */
+        nav a {
+            position: relative;
+            overflow: hidden;
+            transition: color 0.3s ease;
+        }
+
+        nav a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background-color: #f8f0e3; /* Light color for underline */
+            transform: translateX(-100%);
+            transition: transform 0.3s ease-out;
+        }
+
+        nav a:hover::after,
+        nav a.active-nav-link::after {
+            transform: translateX(0);
+        }
+
+        /* Highlight/Zoom for navigation click (more subtle) */
+        .highlight-section {
+            animation: subtleHighlight 0.8s ease-out;
+        }
+
+        @keyframes subtleHighlight {
+            0% {
+                box-shadow: 0 0 0 0 rgba(139, 90, 43, 0.2);
+                transform: scale(1);
+            }
+            50% {
+                box-shadow: 0 0 15px 5px rgba(139, 90, 43, 0.1);
+                transform: scale(1.005);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(139, 90, 43, 0);
+                transform: scale(1);
+            }
+        }
+
+        /* Hover effect for "Why Visit?" items (more pronounced) */
+        #why-visit .bg-white {
+            transition: transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+                        box-shadow 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        #why-visit .bg-white:hover {
+            transform: translateY(-8px) scale(1.03);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2); /* Deeper shadow */
+        }
+
+        /* Timeline item animation (staggered entry) */
+        .timeline-item {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        }
+
+        .timeline-item.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Add staggered delay using JavaScript */
+        .timeline-item:nth-child(1) { transition-delay: 0s; }
+        .timeline-item:nth-child(2) { transition-delay: 0.1s; }
+        .timeline-item:nth-child(3) { transition-delay: 0.2s; }
+        .timeline-item:nth-child(4) { transition-delay: 0.3s; }
+        .timeline-item:nth-child(5) { transition-delay: 0.4s; }
+        .timeline-item:nth-child(6) { transition-delay: 0.5s; }
+        .timeline-item:nth-child(7) { transition-delay: 0.6s; }
+        .timeline-item:nth-child(8) { transition-delay: 0.7s; }
+        /* Add more nth-child rules if you have more timeline items */
+
+        /* Chatbot button pulse effect */
+        .chatbot-button {
+            animation: pulseChatbot 2s infinite ease-in-out;
+        }
+
+        @keyframes pulseChatbot {
+            0% {
+                box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+                transform: scale(1);
+            }
+            50% {
+                box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+                transform: scale(1.05);
+            }
+            100% {
+                box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+                transform: scale(1);
+            }
+        }
+
+        /* Language flags hover effect */
+        .language-flags button img {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .language-flags button:hover img {
+            transform: scale(1.15);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="loading-screen">
+        <div class="spinner"></div>
+        <h2 class="text-3xl font-bold text-amber-900">Loading PHICA...</h2>
+        <p class="text-gray-700 mt-2">Prepare for your adventure!</p>
+    </div>
+
+    <!-- Header -->
+    <header class="cultural-bg text-white py-16 relative overflow-hidden shadow-cultural">
+        <div class="temple-pattern absolute inset-0"></div>
+        <div class="container mx-auto px-4 relative z-10 text-center fade-in">
+            <h1 class="text-5xl md:text-7xl font-bold mb-4" data-lang-id="PHICA" data-lang-en="PHICA">PHICA</h1>
+            <p class="text-2xl md:text-3xl italic" data-lang-id="Prambanan Petualangan Sejarah dan Budaya" data-lang-en="Prambanan Historical and Cultural Adventure">Prambanan Historical and Cultural Adventure</p>
+            <p class="mt-4 text-lg md:text-xl" data-lang-id="Mengungkap Keagungan Candi Hindu Terbesar di Indonesia" data-lang-en="Unveiling the Majesty of Indonesia's Grandest Hindu Temple">Unveiling the Majesty of Indonesia's Grandest Hindu Temple</p>
+        </div>
+        <!-- Language Selection Flags -->
+        <div class="language-flags">
+            <button id="lang-id-btn" title="Bahasa Indonesia">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/9/9f/Flag_of_Indonesia.svg" alt="Indonesian Flag">
+            </button>
+            <button id="lang-en-btn" title="English">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/a/a5/Flag_of_the_United_Kingdom_%281-2%29.svg" alt="Union Jack Flag">
+            </button>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="bg-amber-800 text-white sticky top-0 z-50 shadow-cultural">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-wrap justify-center space-x-4 md:space-x-8 py-4">
+                <a href="#about" class="hover:text-amber-200 transition-colors py-2" data-lang-id="Tentang Prambanan" data-lang-en="About Prambanan">About Prambanan</a>
+                <a href="#location" class="hover:text-amber-200 transition-colors py-2" data-lang-id="Lokasi & Jam Buka" data-lang-en="Location & Hours">Location & Hours</a>
+                <a href="#street-view" class="hover:text-amber-200 transition-colors py-2" data-lang-id="Street View" data-lang-en="Street View">Street View</a>
+                <a href="#tickets" class="hover:text-amber-200 transition-colors py-2" data-lang-id="Harga Tiket" data-lang-en="Ticket Prices">Ticket Prices</a>
+                <a href="#why-visit" class="hover:text-amber-200 transition-colors py-2" data-lang-id="Mengapa Berkunjung?" data-lang-en="Why Visit?">Why Visit?</a>
+                <a href="#main-temples" class="hover:text-amber-200 transition-colors py-2" data-lang-id="Candi Utama" data-lang-en="Main Temples">Main Temples</a>
+                <a href="#history-timeline" class="hover:text-amber-200 transition-colors py-2" data-lang-id="Linimasa Sejarah" data-lang-en="History Timeline">History Timeline</a>
+                <a href="#quiz" id="nav-quiz-link" class="hover:text-amber-200 transition-colors py-2" data-lang-id="Kuis Prambanan" data-lang-en="Prambanan Quiz">Prambanan Quiz</a>
+                <a href="#feedback" id="nav-feedback-link" class="hover:text-amber-200 transition-colors py-2" data-lang-id="Kritik & Saran" data-lang-en="Feedback">Feedback</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Sections -->
+    <main class="container mx-auto px-4 py-12">
+
+        <!-- About Prambanan Section -->
+        <section id="about" class="bg-white p-8 rounded-lg shadow-cultural mb-12 animate-entry">
+            <h2 class="text-4xl font-bold text-amber-900 mb-6 text-center" data-lang-id="Temukan Keagungan Arsitektur Hindu Kuno" data-lang-en="Discover the Majesty of Ancient Hindu Architecture">Discover the Majesty of Ancient Hindu Architecture</h2>
+            <div class="grid md:grid-cols-1 gap-8 items-center">
+                <div>
+                    <p class="text-lg text-gray-700 mb-4" data-lang-id="Candi Prambanan, juga dikenal sebagai Rara Jonggrang, adalah kompleks candi Hindu terbesar di Indonesia dan salah satu yang paling megah di Asia Tenggara. Dibangun pada abad ke-9, candi ini berdiri sebagai bukti warisan budaya yang kaya dan kecemerlangan arsitektur Jawa kuno. Didedikasikan untuk Trimurti (Brahma, Wisnu, dan Siwa), menara-menara menjulang dan ukiran-ukiran rumitnya menceritakan kisah-kisah epos Hindu kuno. Kompleks candi ini menempati area seluas sekitar 39,8 hektar." data-lang-en="Prambanan Temple, also known as Rara Jonggrang, is the largest Hindu temple compound in Indonesia and one of the most magnificent in Southeast Asia. Built in the 9th century, it stands as a testament to the rich cultural heritage and architectural brilliance of ancient Java. Dedicated to the Trimurti (Brahma, Vishnu, and Shiva), its towering spires and intricate carvings tell tales of ancient Hindu epics. The temple complex occupies an area of approximately 39.8 hectares.">
+                        Prambanan Temple, also known as Rara Jonggrang, is the largest Hindu temple compound in Indonesia and one of the most magnificent in Southeast Asia. Built in the 9th century, it stands as a testament to the rich cultural heritage and architectural brilliance of ancient Java. Dedicated to the Trimurti (Brahma, Vishnu, and Shiva), its towering spires and intricate carvings tell tales of ancient Hindu epics. The temple complex occupies an area of approximately 39.8 hectares.
+                    </p>
+                    <div class="bg-amber-100 border-l-4 border-amber-600 p-4 mt-6">
+                        <p class="text-amber-800 italic" data-lang-id="&quot;Sebuah mahakarya arsitektur Hindu yang menceritakan kisah abadi Ramayana melalui ukiran batu dan menara-menara menjulang.&quot;" data-lang-en="&quot;A masterpiece of Hindu architecture that tells the eternal story of the Ramayana through stone carvings and towering spires.&quot;">"A masterpiece of Hindu architecture that tells the eternal story of the Ramayana through stone carvings and towering spires."</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Location & Hours Section -->
+        <section id="location" class="bg-amber-50 p-8 rounded-lg shadow-cultural mb-12 animate-entry">
+            <h2 class="text-4xl font-bold text-amber-900 mb-6 text-center" data-lang-id="Informasi Lokasi & Kunjungan" data-lang-en="Location & Visiting Information">Location & Visiting Information</h2>
+            <div class="grid md:grid-cols-2 gap-8">
+                <div>
+                    <div class="bg-white p-6 rounded-lg shadow-md mb-6">
+                        <h3 class="text-2xl font-bold text-amber-800 mb-3" data-lang-id="Detail Lokasi" data-lang-en="Location Details">Location Details</h3>
+                        <p class="text-gray-700 mb-2" data-lang-id="Alamat: Jl. Raya Solo - Yogyakarta No.16, Kranggan, Bokoharjo, Kec. Prambanan, Kabupaten Sleman, Daerah Istimewa Yogyakarta, Indonesia" data-lang-en="Address: Jl. Raya Solo - Yogyakarta No.16, Kranggan, Bokoharjo, Kec. Prambanan, Kabupaten Sleman, Daerah Istimewa Yogyakarta, Indonesia">Alamat: Jl. Raya Solo - Yogyakarta No.16, Kranggan, Bokoharjo, Kec. Prambanan, Kabupaten Sleman, Daerah Istimewa Yogyakarta, Indonesia</p>
+                        <p class="text-gray-700 mb-2" data-lang-id="Koordinat: 7.7520° S, 110.4915° E" data-lang-en="Coordinates: 7.7520° S, 110.4915° E">Koordinat: 7.7520° S, 110.4915° E</p>
+                        <p class="text-gray-700 mb-2" data-lang-id="Jarak dari Yogyakarta: Sekitar 17 km (10.5 mil) Timur" data-lang-en="Distance from Yogyakarta: Approximately 17 km (10.5 miles) East">Jarak dari Yogyakarta: Sekitar 17 km (10.5 mil) Timur</p>
+                        <p class="text-700" data-lang-id="Aksesibilitas: Mudah diakses dengan mobil, bus, atau kereta api dari pusat kota Yogyakarta. Banyak operator tur menawarkan paket." data-lang-en="Accessibility: Easily accessible by car, bus, or train from Yogyakarta city center. Many tour operators offer packages.">Aksesibilitas: Mudah diakses dengan mobil, bus, atau kereta api dari pusat kota Yogyakarta. Banyak operator tur menawarkan paket.</p>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-md">
+                        <h3 class="text-2xl font-bold text-amber-800 mb-3" data-lang-id="Jam Kunjungan & Waktu Terbaik" data-lang-en="Visiting Hours & Best Time">Visiting Hours & Best Time</h3>
+                        <p class="text-gray-700 mb-2" data-lang-id="Area Candi: Buka Setiap Hari, 06:00 AM - 05:00 PM" data-lang-en="Temple Grounds: Open Daily, 6:00 AM - 5:00 PM">Area Candi: Buka Setiap Hari, 06:00 AM - 05:00 PM</p>
+                        <p class="text-gray-700 mb-2" data-lang-id="Ramayana Ballet: Biasanya Selasa, Kamis, dan Sabtu malam (cek jadwal lokal untuk waktu dan tanggal pasti)." data-lang-en="Ramayana Ballet: Typically Tuesday, Thursday, and Saturday evenings (check local schedules for exact times and dates).">Ramayana Ballet: Biasanya Selasa, Kamis, dan Sabtu malam (cek jadwal lokal untuk waktu dan tanggal pasti).</p>
+                        <p class="text-gray-700" data-lang-id="Waktu Terbaik untuk Berkunjung: Pagi hari (06:00 AM - 08:00 AM) untuk menghindari keramaian dan panas, atau sore hari (04:00 PM - 05:00 PM) untuk pemandangan matahari terbenam yang menakjubkan dan suhu yang lebih sejuk." data-lang-en="Best Time to Visit: Early morning (6:00 AM - 8:00 AM) to avoid crowds and heat, or late afternoon (4:00 PM - 5:00 PM) for stunning sunset views and cooler temperatures.">Waktu Terbaik untuk Berkunjung: Pagi hari (06:00 AM - 08:00 AM) untuk menghindari keramaian dan panas, atau sore hari (04:00 PM - 05:00 PM) untuk pemandangan matahari terbenang yang menakjubkan dan suhu yang lebih sejuk.</p>
+                    </div>
+                </div>
+                <div class="rounded-lg overflow-hidden shadow-cultural">
+                    <!-- Google Maps Embed -->
+                    <iframe
+                        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3953.0000000000005!2d110.4915!3d-7.752!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e7a597111111111%3A0x2e7a597111111111!2sPrambanan%20Temple!5e0!3m2!1sen!2sid!4v1678888888888!5m2!1sen!2sid"
+                        width="100%" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade">
+                    </iframe>
+                    <p class="text-center text-gray-600 mt-2 text-sm" data-lang-id="Peta interaktif Candi Prambanan" data-lang-en="Interactive map of Prambanan Temple">Peta interaktif Candi Prambanan</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- NEW SECTION: Street View -->
+        <section id="street-view" class="bg-white p-8 rounded-lg shadow-cultural mb-12 animate-entry">
+            <h2 class="text-4xl font-bold text-amber-900 mb-6 text-center" data-lang-id="Jelajahi Prambanan dengan Street View" data-lang-en="Explore Prambanan with Street View">Jelajahi Prambanan dengan Street View</h2>
+            <p class="text-lg text-gray-700 mb-6 text-center" data-lang-id="Dapatkan pengalaman virtual langsung dari kompleks Candi Prambanan sebelum kunjungan Anda." data-lang-en="Get a virtual first-hand experience of the Prambanan Temple complex before your visit."></p>
+            <div class="flex justify-center">
+                <iframe src="https://www.google.com/maps/embed?pb=!4v1757416537098!6m8!1m7!1s3P4w-hi1_TUMPnWdcyrWlg!2m2!1d-7.752068664504345!2d110.4914625980601!3f273.42084696130837!4f7.127651466889716!5f0.4776702364667326" width="100%" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+            </div>
+            <p class="text-center text-gray-600 mt-2 text-sm" data-lang-id="Street View interaktif Candi Prambanan" data-lang-en="Interactive Street View of Prambanan Temple">Street View interaktif Candi Prambanan</p>
+        </section>
+
+        <!-- Ticket Prices Section -->
+        <section id="tickets" class="bg-white p-8 rounded-lg shadow-cultural mb-12 animate-entry">
+            <h2 class="text-4xl font-bold text-amber-900 mb-6 text-center" data-lang-id="Harga Tiket Masuk" data-lang-en="Entrance Ticket Prices">Entrance Ticket Prices</h2>
+            <div class="grid md:grid-cols-2 gap-8">
+                <div class="bg-amber-50 p-6 rounded-lg shadow-md">
+                    <h3 class="text-2xl font-bold text-amber-800 mb-3" data-lang-id="Wisatawan Domestik" data-lang-en="Domestic Tourists">Domestic Tourists</h3>
+                    <ul class="list-disc list-inside text-gray-700 space-y-2">
+                        <li data-lang-id="Dewasa: Rp 50.000" data-lang-en="Adults: IDR 50,000">Dewasa: Rp 50.000</li>
+                        <li data-lang-id="Anak-anak (3-10 tahun): Rp 25.000" data-lang-en="Children (3-10 years old): IDR 25,000">Anak-anak (3-10 tahun): Rp 25.000</li>
+                        <li data-lang-id="Pelajar/Mahasiswa (dengan kartu identitas): Rp 25.000" data-lang-en="Students (with ID card): IDR 25,000">Pelajar/Mahasiswa (dengan kartu identitas): Rp 25.000</li>
+                    </ul>
+                </div>
+                <div class="bg-amber-50 p-6 rounded-lg shadow-md">
+                    <h3 class="text-2xl font-bold text-amber-800 mb-3" data-lang-id="Wisatawan Mancanegara" data-lang-en="International Tourists">International Tourists</h3>
+                    <ul class="list-disc list-inside text-gray-700 space-y-2">
+                        <li data-lang-id="Dewasa: USD 25 (atau setara Rp)" data-lang-en="Adults: USD 25 (or equivalent in IDR)">Dewasa: USD 25 (atau setara Rp)</li>
+                        <li data-lang-id="Anak-anak (3-10 tahun): USD 15 (atau setara Rp)" data-lang-en="Children (3-10 years old): USD 15 (atau setara Rp)">Anak-anak (3-10 tahun): USD 15 (atau setara Rp)</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Why Visit Section -->
+        <section id="why-visit" class="bg-amber-50 p-8 rounded-lg shadow-cultural mb-12 animate-entry">
+            <h2 class="text-4xl font-bold text-amber-900 mb-6 text-center" data-lang-id="Mengapa Prambanan Adalah Destinasi Wajib Kunjung" data-lang-en="Why Prambanan is a Must-Visit Destination">Why Prambanan is a Must-Visit Destination</h2>
+            <div class="grid md:grid-cols-3 gap-8 text-center">
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <h3 class="text-2xl font-bold text-amber-800 mb-3" data-lang-id="Keagungan Arsitektur" data-lang-en="Architectural Grandeur">Architectural Grandeur</h3>
+                    <p class="text-gray-700" data-lang-id="Saksikan arsitektur Hindu abad ke-9 yang menakjubkan, situs Warisan Dunia UNESCO, dengan struktur menjulang dan ukiran relief yang rumit." data-lang-en="Witness the stunning 9th-century Hindu architecture, a UNESCO World Heritage site, with its towering structures and intricate relief carvings.">Witness the stunning 9th-century Hindu architecture, a UNESCO World Heritage site, with its towering structures and intricate relief carvings.</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <h3 class="text-2xl font-bold text-amber-800 mb-3" data-lang-id="Warisan Budaya Kaya" data-lang-en="Rich Cultural Heritage">Rich Cultural Heritage</h3>
+                    <p class="text-700" data-lang-id="Benamkan diri Anda dalam sejarah dan legenda, termasuk cerita rakyat Roro Jonggrang yang terkenal, yang menghidupkan batu-batu." data-lang-en="Immerse yourself in the history and legends, including the famous Roro Jonggrang folklore, that bring the stones to life.">Immerse yourself in the history and legends, including the famous Roro Jonggrang folklore, that bring the stones to life.</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <h3 class="text-2xl font-bold text-amber-800 mb-3" data-lang-id="Ramayana Ballet" data-lang-en="Ramayana Ballet">Ramayana Ballet</h3>
+                    <p class="text-gray-700" data-lang-id="Rasakan pertunjukan Ramayana ballet yang memukau dengan candi yang diterangi sebagai latar belakang yang menakjubkan (musiman)." data-lang-en="Experience the enchanting Ramayana ballet performance with the illuminated temple as a breathtaking backdrop (seasonal).">Experience the enchanting Ramayana ballet performance with the illuminated temple as a breathtaking backdrop (seasonal).</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <h3 class="text-2xl font-bold text-amber-800 mb-3" data-lang-id="Signifikansi Spiritual" data-lang-en="Spiritual Significance">Spiritual Significance</h3>
+                    <p class="text-gray-700" data-lang-id="Rasakan aura spiritual tempat yang didedikasikan untuk Trimurti Hindu, pusat kehidupan keagamaan Jawa kuno." data-lang-en="Feel the spiritual aura of a place dedicated to the Hindu Trimurti, a center of ancient Javanese religious life.">Feel the spiritual aura of a place dedicated to the Hindu Trimurti, a center of ancient Javanese religious life.</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <h3 class="text-2xl font-bold text-amber-800 mb-3" data-lang-id="Peluang Fotografi" data-lang-en="Photographic Opportunities">Photographic Opportunities</h3>
+                    <p class="text-gray-700" data-lang-id="Abadikan momen tak terlupakan dengan kompleks candi yang megah, terutama saat matahari terbit atau terbenam, menawarkan pemandangan spektakuler." data-lang-en="Capture unforgettable moments with the majestic temple complex, especially during sunrise or sunset, offering spectacular views.">Capture unforgettable moments with the majestic temple complex, especially during sunrise or sunset, offering spectacular views.</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <h3 class="text-2xl font-bold text-amber-800 mb-3" data-lang-id="Pengalaman Edukasi" data-lang-en="Educational Experience">Educational Experience</h3>
+                    <p class="text-gray-700" data-lang-id="Pelajari tentang kerajaan Jawa kuno, mitologi Hindu, dan rekayasa canggih abad ke-9." data-lang-en="Learn about ancient Javanese kingdoms, Hindu mythology, and the sophisticated engineering of the 9th century.">Pelajari tentang kerajaan Jawa kuno, mitologi Hindu, dan rekayasa canggih abad ke-9.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Temples Section -->
+        <section id="main-temples" class="bg-white p-8 rounded-lg shadow-cultural mb-12 animate-entry">
+            <h2 class="text-4xl font-bold text-amber-900 mb-6 text-center" data-lang-id="Tiga Sakral: Candi Utama Prambanan" data-lang-en="The Sacred Three: Main Temples of Prambanan">The Sacred Three: Main Temples of Prambanan</h2>
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="text-center bg-amber-50 p-6 rounded-lg shadow-md">
+                    <h3 class="text-2xl font-bold text-amber-800 mb-3" data-lang-id="Candi Siwa (Candi Shiva Mahadeva)" data-lang-en="Shiva Temple (Candi Shiva Mahadeva)">Shiva Temple (Candi Shiva Mahadeva)</h3>
+                    <p class="text-gray-700 mb-4" data-lang-id="Candi pusat dan terbesar, didedikasikan untuk Siwa Sang Penghancur. Dindingnya dihiasi ukiran relief indah yang menggambarkan kisah epos Ramayana. Di dalamnya, pengunjung dapat menemukan arca Siwa Mahadewa, permaisurinya Durga Mahisasuramardini (diyakini sebagai Roro Jonggrang), Agastya, dan Ganesha." data-lang-en="The central and largest temple, dedicated to Shiva the Destroyer. Its walls are adorned with exquisite relief carvings depicting the epic Ramayana story. Inside, visitors can find statues of Shiva Mahadeva, his consort Durga Mahisasuramardini (believed to be Roro Jonggrang), Agastya, and Ganesha.">
+                        The central and largest temple, dedicated to Shiva the Destroyer. Its walls are adorned with exquisite relief carvings depicting the epic Ramayana story. Inside, visitors can find statues of Shiva Mahadeva, his consort Durga Mahisasuramardini (believed to be Roro Jonggrang), Agastya, and Ganesha.
+                    </p>
+                    <p class="text-gray-700 mb-4" data-lang-id="Ketinggian Candi Siwa adalah sekitar 47 meter (154 kaki)." data-lang-en="The height of Shiva Temple is approximately 47 meters (154 feet).">Ketinggian Candi Siwa adalah sekitar 47 meter (154 kaki).</p>
+                </div>
+                <div class="text-center bg-amber-50 p-6 rounded-lg shadow-md">
+                    <h3 class="text-2xl font-bold text-amber-800 mb-3" data-lang-id="Candi Brahma (Candi Brahma)" data-lang-en="Brahma Temple (Candi Brahma)">Brahma Temple (Candi Brahma)</h3>
+                    <p class="text-gray-700 mb-4" data-lang-id="Terletak di selatan Candi Siwa, candi ini didedikasikan untuk Brahma Sang Pencipta. Candi ini juga menampilkan kelanjutan relief Ramayana, dimulai dari tempat relief Candi Siwa berakhir. Meskipun lebih kecil dari candi Siwa, detail arsitekturnya sama-sama menawan, mengundang pengunjung untuk menelusuri narasi kuno." data-lang-en="Located south of the Shiva Temple, this temple is dedicated to Brahma the Creator. It also features continuation of the Ramayana reliefs, starting from where the Shiva Temple's reliefs end. Though smaller than Shiva's, its architectural details are equally captivating, inviting visitors to trace the ancient narratives.">
+                        Located south of the Shiva Temple, this temple is dedicated to Brahma the Creator. It also features continuation of the Ramayana reliefs, starting from where the Shiva Temple's reliefs end. Though smaller than Shiva's, its architectural details are equally captivating, inviting visitors to trace the ancient narratives.
+                    </p>
+                </div>
+                <div class="text-center bg-amber-50 p-6 rounded-lg shadow-md">
+                    <h3 class="text-2xl font-bold text-amber-800 mb-3" data-lang-id="Candi Wisnu (Candi Vishnu)" data-lang-en="Vishnu Temple (Candi Vishnu)">Vishnu Temple (Candi Vishnu)</h3>
+                    <p class="text-gray-700 mb-4" data-lang-id="Terletak di utara Candi Siwa, candi ini menghormati Wisnu Sang Pemelihara. Dindingnya dihiasi relief dari epos Krishnayana, menceritakan kisah Krisna. Desain dan ukiran candi ini mencerminkan keahlian artistik pada masanya, melengkapi dua candi utama lainnya." data-lang-en="Situated north of the Shiva Temple, this temple honors Vishnu the Preserver. Its walls are decorated with reliefs from the Krishnayana epic, telling the story of Krishna. The temple's design and carvings reflect the artistic mastery of the period, complementing the other two main shrines.">
+                        Situated north of the Shiva Temple, this temple honors Vishnu the Preserver. Its walls are decorated with reliefs from the Krishnayana epic, telling the story of Krishna. The temple's design and carvings reflect the artistic mastery of the period, complementing the other two main shrines.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- History Timeline Section -->
+        <section id="history-timeline" class="bg-white p-8 rounded-lg shadow-cultural animate-entry">
+            <h2 class="text-4xl font-bold text-amber-900 mb-8 text-center" data-lang-id="Prambanan: Sebuah Perjalanan Melalui Waktu" data-lang-en="Prambanan: A Journey Through Time">Prambanan: A Journey Through Time</h2>
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-item-year" data-lang-id="c. 850 M" data-lang-en="c. 850 CE">c. 850 CE</div>
+                    <div class="timeline-item-dot"></div>
+                    <div class="timeline-item-content">
+                        <h3 class="text-xl font-bold text-amber-800 mb-2" data-lang-id="Pembangunan Dimulai" data-lang-en="Construction Begins">Construction Begins</h3>
+                        <p class="text-gray-700" data-lang-id="Pembangunan Prambanan diyakini dimulai sekitar tahun 850 Masehi di bawah pemerintahan Rakai Pikatan dari Dinasti Sanjaya. Candi ini dibangun untuk memperingati kembalinya dinasti Hindu Sanjaya ke tampuk kekuasaan di Jawa Tengah setelah periode dominasi Buddha Sailendra, dan sebagai tandingan candi Buddha Borobudur." data-lang-en="The construction of Prambanan is believed to have begun around 850 CE under the reign of Rakai Pikatan of the Sanjaya Dynasty. It was built to commemorate the return of the Hindu Sanjaya dynasty to power in Central Java after a period of Buddhist Sailendra dominance, and as a rival to the Buddhist Borobudur temple.">The construction of Prambanan is believed to have begun around 850 CE under the reign of Rakai Pikatan of the Sanjaya Dynasty. It was built to commemorate the return of the Hindu Sanjaya dynasty to power in Central Java after a period of Buddhist Sailendra dominance, and as a rival to the Buddhist Borobudur temple.</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-item-year" data-lang-id="c. 900 M" data-lang-en="c. 900 CE">c. 900 CE</div>
+                    <div class="timeline-item-dot"></div>
+                    <div class="timeline-item-content">
+                        <h3 class="text-xl font-bold text-amber-800 mb-2" data-lang-id="Penyelesaian & Dedikasi" data-lang-en="Completion & Dedication">Completion & Dedication</h3>
+                        <p class="text-gray-700" data-lang-id="Kompleks candi kemungkinan selesai dan didedikasikan untuk Trimurti (Brahma, Wisnu, dan Siwa) selama pemerintahan Raja Balitung Maha Sambu. Candi ini berfungsi sebagai candi kerajaan Kerajaan Mataram." data-lang-en="The temple complex was likely completed and dedicated to the Trimurti (Brahma, Vishnu, and Shiva) during the reign of King Balitung Maha Sambu. It served as the royal temple of the Mataram Kingdom.">The temple complex was likely completed and dedicated to the Trimurti (Brahma, Vishnu, and Shiva) during the reign of King Balitung Maha Sambu. It served as the royal temple of the Mataram Kingdom.</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-item-year" data-lang-id="c. 930 M" data-lang-en="c. 930 CE">c. 930 CE</div>
+                    <div class="timeline-item-dot"></div>
+                    <div class="timeline-item-content">
+                        <h3 class="text-xl font-bold text-amber-800 mb-2" data-lang-id="Pergeseran ke Jawa Timur & Kemunduran" data-lang-en="Shift to East Java & Decline">Shift to East Java & Decline</h3>
+                        <p class="text-gray-700" data-lang-id="Pusat politik Kerajaan Mataram bergeser ke Jawa Timur, kemungkinan karena letusan gunung berapi Merapi yang besar atau perebutan kekuasaan. Hal ini menyebabkan ditinggalkannya Prambanan dan dimulainya kemundurannya." data-lang-en="The political center of the Mataram Kingdom shifted to East Java, possibly due to a major volcanic eruption of Mount Merapi or a power struggle. This led to the abandonment of Prambanan and the beginning of its decline.">The political center of the Mataram Kingdom shifted to East Java, possibly due to a major volcanic eruption of Mount Merapi or a power struggle. This led to the abandonment of Prambanan and the beginning of its decline.</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-item-year" data-lang-id="Abad ke-16" data-lang-en="16th Century">16th Century</div>
+                    <div class="timeline-item-dot"></div>
+                    <div class="timeline-item-content">
+                        <h3 class="text-xl font-bold text-amber-800 mb-2" data-lang-id="Gempa Bumi Besar & Keruntuhan" data-lang-en="Major Earthquakes & Collapse">Major Earthquakes & Collapse</h3>
+                        <p class="text-700" data-lang-id="Beberapa gempa bumi besar pada abad ke-16 menyebabkan kerusakan signifikan, menyebabkan runtuhnya banyak struktur candi dan mengubah kompleks menjadi reruntuhan. Situs ini sebagian besar terlupakan dan ditumbuhi semak belukar." data-lang-en="Several major earthquakes in the 16th century caused significant damage, leading to the collapse of many temple structures and turning the complex into ruins. The site was largely forgotten and overgrown.">Several major earthquakes in the 16th century caused significant damage, leading to the collapse of many temple structures and turning the complex into ruins. The site was largely forgotten and overgrown.</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-item-year" data-lang-id="1733" data-lang-en="1733">1733</div>
+                    <div class="timeline-item-dot"></div>
+                    <div class="timeline-item-content">
+                        <h3 class="text-xl font-bold text-amber-800 mb-2" data-lang-id="Penemuan Kembali" data-lang-en="Rediscovery">Rediscovery</h3>
+                        <p class="text-gray-700" data-lang-id="Reruntuhan ditemukan kembali oleh penjelajah Belanda, CA Lons, yang sedang dalam ekspedisi berburu. Namun, tidak ada upaya restorasi signifikan yang dilakukan saat itu." data-lang-en="The ruins were rediscovered by a Dutch explorer, CA Lons, who was on a hunting expedition. However, no significant restoration efforts were made at this time.">The ruins were rediscovered by a Dutch explorer, CA Lons, who was on a hunting expedition. However, no significant restoration efforts were made at this time.</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-item-year" data-lang-id="1918" data-lang-en="1918">1918</div>
+                    <div class="timeline-item-dot"></div>
+                    <div class="timeline-item-content">
+                        <h3 class="text-xl font-bold text-amber-800 mb-2" data-lang-id="Upaya Restorasi Pertama" data-lang-en="First Restoration Efforts">First Restoration Efforts</h3>
+                        <p class="text-gray-700" data-lang-id="Pemerintah kolonial Belanda memulai upaya restorasi serius pertama, berfokus pada pembersihan situs dan pendokumentasian reruntuhan. Namun, rekonstruksi berjalan lambat dan menantang." data-lang-en="The Dutch colonial government began the first serious restoration efforts, focusing on clearing the site and documenting the ruins. However, reconstruction was slow and challenging.">The Dutch colonial government began the first serious restoration efforts, focusing on clearing the site and documenting the ruins. However, reconstruction was slow and challenging.</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-item-year" data-lang-id="1991" data-lang-en="1991">1991</div>
+                    <div class="timeline-item-dot"></div>
+                    <div class="timeline-item-content">
+                        <h3 class="text-xl font-bold text-amber-800 mb-2" data-lang-id="Situs Warisan Dunia UNESCO" data-lang-en="UNESCO World Heritage Site">UNESCO World Heritage Site</h3>
+                        <p class="text-gray-700" data-lang-id="Kompleks Candi Prambanan secara resmi ditetapkan sebagai Situs Warisan Dunia UNESCO, mengakui nilai universal dan pentingnya bagi warisan manusia." data-lang-en="Prambanan Temple Compound was officially designated as a UNESCO World Heritage Site, recognizing its outstanding universal value and importance to human heritage.">Prambanan Temple Compound was officially designated as a UNESCO World Heritage Site, recognizing its outstanding universal value and importance to human heritage.</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-item-year" data-lang-id="2006" data-lang-en="2006">2006</div>
+                    <div class="timeline-item-dot"></div>
+                    <div class="timeline-item-content">
+                        <h3 class="text-xl font-bold text-amber-800 mb-2" data-lang-id="Kerusakan Gempa Bumi & Pemulihan" data-lang-en="Earthquake Damage & Recovery">Earthquake Damage & Recovery</h3>
+                        <p class="text-gray-700" data-lang-id="Gempa bumi dahsyat melanda Yogyakarta, menyebabkan kerusakan signifikan pada Prambanan. Pekerjaan restorasi ekstensif dilakukan, dan candi tersebut sejak itu sebagian besar telah pulih dan dibuka kembali untuk pengunjung." data-lang-en="A powerful earthquake struck Yogyakarta, causing significant damage to Prambanan. Extensive restoration work was undertaken, and the temple has since largely recovered and reopened to visitors.">A powerful earthquake struck Yogyakarta, causing significant damage to Prambanan. Extensive restoration work was undertaken, and the temple has since largely recovered and reopened to visitors.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quiz Section (Hidden by default) -->
+        <section id="quiz" class="bg-white p-8 rounded-lg shadow-cultural mb-12 animate-entry hidden">
+            <h2 class="text-4xl font-bold text-amber-900 mb-6 text-center" data-lang-id="Uji Pengetahuan Anda: Kuis Prambanan!" data-lang-en="Test Your Knowledge: Prambanan Quiz!">Test Your Knowledge: Prambanan Quiz!</h2>
+            <form id="prambanan-quiz-form">
+                <!-- Question 1 -->
+                <div class="quiz-question" data-lang-id-q="1. Candi Prambanan didedikasikan untuk Trimurti Hindu. Siapakah Trimurti tersebut?" data-lang-en-q="1. Prambanan Temple is dedicated to the Hindu Trimurti. Who are they?">
+                    <p class="text-lg font-semibold text-gray-800 mb-3">1. Candi Prambanan didedikasikan untuk Trimurti Hindu. Siapakah Trimurti tersebut?</p>
+                    <div class="quiz-options">
+                        <label>
+                            <input type="radio" name="q1" value="a"> <span data-lang-id-a="a) Brahma, Wisnu, dan Siwa" data-lang-en-a="a) Brahma, Vishnu, and Shiva">a) Brahma, Wisnu, dan Siwa</span>
+                        </label>
+                        <label>
+                            <input type="radio" name="q1" value="b"> <span data-lang-id-a="b) Rama, Sita, dan Laksmana" data-lang-en-a="b) Rama, Sita, dan Lakshmana">b) Rama, Sita, dan Laksmana</span>
+                        </label>
+                        <label>
+                            <input type="radio" name="q1" value="c"> <span data-lang-id-a="c) Buddha, Dharma, dan Sangha" data-lang-en-a="c) Buddha, Dharma, dan Sangha">c) Buddha, Dharma, dan Sangha</span>
+                        </label>
+                        <label>
+                            <input type="radio" name="q1" value="d"> <span data-lang-id-a="d) Ganesha, Durga, dan Agastya" data-lang-en-a="d) Ganesha, Durga, dan Agastya">d) Ganesha, Durga, dan Agastya</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Question 2 -->
+                <div class="quiz-question" data-lang-id-q="2. Pada abad ke berapa Candi Prambanan diyakini mulai dibangun?" data-lang-en-q="2. In which century is Prambanan Temple believed to have started construction?">
+                    <p class="text-lg font-semibold text-gray-800 mb-3">2. Pada abad ke berapa Candi Prambanan diyakini mulai dibangun?</p>
+                    <div class="quiz-options">
+                        <label>
+                            <input type="radio" name="q2" value="a"> <span data-lang-id-a="a) Abad ke-7" data-lang-en-a="a) 7th Century">a) Abad ke-7</span>
+                        </label>
+                        <label>
+                            <input type="radio" name="q2" value="b"> <span data-lang-id-a="b) Abad ke-8" data-lang-en-a="b) 8th Century">b) Abad ke-8</span>
+                        </label>
+                        <label>
+                            <input type="radio" name="q2" value="c"> <span data-lang-id-a="c) Abad ke-9" data-lang-en-a="c) 9th Century">c) Abad ke-9</span>
+                        </label>
+                        <label>
+                            <input type="radio" name="q2" value="d"> <span data-lang-id-a="d) Abad ke-10" data-lang-en-a="d) 10th Century">d) Abad ke-10</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Question 3 -->
+                <div class="quiz-question" data-lang-id-q="3. Candi utama dan terbesar di kompleks Prambanan didedikasikan untuk dewa siapa?" data-lang-en-q="3. The central and largest temple in the Prambanan complex is dedicated to which deity?">
+                    <p class="text-lg font-semibold text-gray-800 mb-3">3. Candi utama dan terbesar di kompleks Prambanan didedikasikan untuk dewa siapa?</p>
+                    <div class="quiz-options">
+                        <label>
+                            <input type="radio" name="q3" value="a"> <span data-lang-id-a="a) Brahma" data-lang-en-a="a) Brahma">a) Brahma</span>
+                        </label>
+                        <label>
+                            <input type="radio" name="q3" value="b"> <span data-lang-id-a="b) Wisnu" data-lang-en-a="b) Vishnu">b) Wisnu</span>
+                        </label>
+                        <label>
+                            <input type="radio" name="q3" value="c"> <span data-lang-id-a="c) Siwa" data-lang-en-a="c) Shiva">c) Siwa</span>
+                        </label>
+                        <label>
+                            <input type="radio" name="q3" value="d"> <span data-lang-id-a="d) Ganesha" data-lang-en-a="d) Ganesha">d) Ganesha</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Question 4 -->
+                <div class="quiz-question" data-lang-id-q="4. Berapa ketinggian Candi Siwa di Prambanan?" data-lang-en-q="4. What is the height of Shiva Temple in Prambanan?">
+                    <p class="text-lg font-semibold text-gray-800 mb-3">4. Berapa ketinggian Candi Siwa di Prambanan?</p>
+                    <div class="quiz-options">
+                        <label>
+                            <input type="radio" name="q4" value="a"> <span data-lang-id-a="a) Sekitar 30 meter" data-lang-en-a="a) Approximately 30 meters">a) Sekitar 30 meter</span>
+                        </label>
+                        <label>
+                            <input type="radio" name="q4" value="b"> <span data-lang-id-a="b) Sekitar 47 meter" data-lang-en-a="b) Approximately 47 meters">b) Sekitar 47 meter</span>
+                        </label>
+                        <label>
+                            <input type="radio" name="q4" value="c"> <span data-lang-id-a="c) Sekitar 60 meter" data-lang-en-a="c) Approximately 60 meters">c) Sekitar 60 meter</span>
+                        </label>
+                        <label>
+                            <input type="radio" name="q4" value="d"> <span data-lang-id-a="d) Sekitar 75 meter" data-lang-en-a="d) Sekitar 75 meter">d) Sekitar 75 meter</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Question 5 -->
+                <div class="quiz-question" data-lang-id-q="5. Kapan Candi Prambanan ditetapkan sebagai Situs Warisan Dunia UNESCO?" data-lang-en-q="5. When was Prambanan Temple designated as a UNESCO World Heritage Site?">
+                    <p class="text-lg font-semibold text-gray-800 mb-3">5. Kapan Candi Prambanan ditetapkan sebagai Situs Warisan Dunia UNESCO?</p>
+                    <div class="quiz-options">
+                        <label>
+                            <input type="radio" name="q5" value="a"> <span data-lang-id-a="a) 1975" data-lang-en-a="a) 1975">a) 1975</span>
+                        </label>
+                        <label>
+                            <input type="radio" name="q5" value="b"> <span data-lang-id-a="b) 1985" data-lang-en-a="b) 1985">b) 1985</span>
+                        </label>
+                        <label>
+                            <input type="radio" name="q5" value="c"> <span data-lang-id-a="c) 1991" data-lang-en-a="c) 1991">c) 1991</span>
+                        </label>
+                        <label>
+                            <input type="radio" name="q5" value="d"> <span data-lang-id-a="d) 2006" data-lang-en-a="d) 2006">d) 2006</span>
+                        </label>
+                    </div>
+                </div>
+
+                <button type="submit" class="bg-amber-800 text-white px-6 py-3 rounded-lg font-bold hover:bg-amber-700 transition-colors" data-lang-id="Kirim Kuis" data-lang-en="Submit Quiz">Kirim Kuis</button>
+            </form>
+            <div id="quiz-results" class="quiz-result hidden">
+                <h3 class="text-2xl font-bold text-amber-800 mb-4" data-lang-id="Hasil Kuis Anda" data-lang-en="Your Quiz Results">Hasil Kuis Anda</h3>
+                <p class="text-xl font-semibold mb-2" data-lang-id="Total Benar: " data-lang-en="Correct Answers: "><span id="correct-score"></span></p>
+                <p class="text-xl font-semibold mb-4" data-lang-id="Total Salah: " data-lang-en="Incorrect Answers: "><span id="incorrect-score"></span></p>
+                <div id="answers-review"></div>
+            </div>
+        </section>
+
+        <!-- Feedback Section (Now placed after Quiz, before Footer) -->
+        <section id="feedback" class="bg-amber-50 p-8 rounded-lg shadow-cultural mb-12 animate-entry hidden">
+            <h2 class="text-4xl font-bold text-amber-900 mb-6 text-center" data-lang-id="Kritik & Saran" data-lang-en="Feedback & Suggestions">Kritik & Saran</h2>
+            <p class="text-lg text-gray-700 mb-6 text-center" data-lang-id="Kami sangat menghargai masukan Anda untuk meningkatkan situs web ini." data-lang-en="We highly appreciate your feedback to improve this website."></p>
+            
+            <!-- Google Form Embed -->
+            <div class="flex justify-center">
+                <iframe src="https://docs.google.com/forms/d/e/1FAIpQLSdd49uiSr8rqzywISd6ovKhUza_S_f_0IsOH4G_CM8EOLVqQw/viewform?embedded=true" width="640" height="689" frameborder="0" marginheight="0" marginwidth="0">Memuat…</iframe>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="cultural-bg text-white py-8 mt-12 shadow-inner">
+        <div class="container mx-auto px-4 text-center">
+            <p data-lang-id="&copy; Prambanan Petualangan Sejarah dan Budaya. Semua hak dilindungi." data-lang-en="&copy; Prambanan Historical and Cultural Adventure. All rights reserved.">&copy; Prambanan Historical and Cultural Adventure. All rights reserved.</p>
+            <p class="mt-2 text-sm" data-lang-id="Dirancang dengan apresiasi budaya dan keanggunan modern." data-lang-en="Designed with cultural appreciation and modern elegance.">Designed with cultural appreciation and modern elegance.</p>
+        </div>
+    </footer>
+
+    <!-- Chatbot Button -->
+    <div id="chatbot-button" class="chatbot-button">
+        💬
+    </div>
+
+    <!-- Chatbot Window -->
+    <div id="chatbot-window" class="chatbot-window">
+        <div class="chatbot-header">
+            <span data-lang-id="PHICA Chatbot" data-lang-en="PHICA Chatbot">PHICA Chatbot</span>
+            <button class="close-btn" id="close-chatbot">&times;</button>
+        </div>
+        <div class="chatbot-messages" id="chatbot-messages">
+            <div class="message bot" data-lang-id="Halo! Saya PHICA Chatbot. Ada yang bisa saya bantu tentang Prambanan?" data-lang-en="Hello! I'm PHICA Chatbot. How can I help you with Prambanan?">Halo! Saya PHICA Chatbot. Ada yang bisa saya bantu tentang Prambanan?</div>
+        </div>
+        <div class="chatbot-input">
+            <input type="text" id="chatbot-input-field" placeholder="Ketik pesan Anda... / Type your message...">
+            <button id="send-message-btn" data-lang-id="Kirim" data-lang-en="Send">Kirim</button>
+        </div>
+    </div>
+
+    <script>
+        let currentLang = 'id'; // Default language
+
+        // Knowledge Base about Prambanan (simulated from comprehensive data)
+        const prambananKnowledge = {
+            'id': {
+                'general': "Prambanan adalah kompleks candi Hindu terbesar di Indonesia, didedikasikan untuk Trimurti (Brahma, Wisnu, dan Siwa). Ini adalah Situs Warisan Dunia UNESCO dan salah satu candi terindah di Asia Tenggara. Kompleks candi ini menempati area seluas sekitar 39,8 hektar.",
+                'history': "Prambanan dibangun sekitar tahun 850 Masehi pada masa pemerintahan Rakai Pikatan dari Dinasti Sanjaya. Pembangunannya kemungkinan untuk menandai kembalinya kekuasaan Hindu di Jawa Tengah dan sebagai tandingan candi Buddha Borobudur. Candi ini ditinggalkan sekitar abad ke-10 setelah pusat kerajaan pindah ke Jawa Timur, dan rusak parah akibat gempa bumi pada abad ke-16. Restorasi besar-besaran dimulai pada awal abad ke-20.",
+                'location': "Prambanan terletak di Jl. Raya Solo - Yogyakarta No.16, Kranggan, Bokoharjo, Kec. Prambanan, Kabupaten Sleman, Daerah Istimewa Yogyakarta, Indonesia. Sekitar 17 km (10.5 mil) sebelah timur Yogyakarta.",
+                'hours': "Candi Prambanan buka setiap hari dari jam 06:00 pagi hingga 05:00 sore. Waktu terbaik untuk berkunjung adalah pagi hari (06:00 - 08:00) untuk menghindari keramaian dan panas, atau sore hari (16:00 - 17:00) untuk pemandangan matahari terbenam yang menakjubkan.",
+                'main_temples': "Kompleks Prambanan memiliki tiga candi utama yang didedikasikan untuk Trimurti: Candi Siwa (terbesar, 47 meter), Candi Brahma (selatan Siwa), dan Candi Wisnu (utara Siwa). Ada juga candi-candi pendamping untuk kendaraan dewa (wahana) dan ribuan candi perwara (kecil).",
+                'shiva_temple': "Candi Siwa Mahadewa adalah candi utama dan terbesar di Prambanan, didedikasikan untuk Siwa Sang Penghancur. Ketinggiannya sekitar 47 meter (154 kaki). Dindingnya dihiasi relief yang menggambarkan epos Ramayana. Di dalamnya terdapat arca Siwa Mahadewa, permaisurinya Durga Mahisasuramardini (diyakini sebagai Roro Jonggrang), Agastya, dan Ganesha.",
+                'brahma_temple': "Candi Brahma didedikasikan untuk Brahma Sang Pencipta. Reliefnya melanjutkan kisah Ramayana dari Candi Siwa.",
+                'vishnu_temple': "Candi Wisnu didedikasikan untuk Wisnu Sang Pemelihara. Dindingnya dihiasi relief dari epos Krishnayana.",
+                'ramayana_ballet': "Pertunjukan Ramayana Ballet adalah daya tarik utama di Prambanan, menampilkan kisah Ramayana dengan latar belakang candi yang diterangi. Biasanya diadakan pada Selasa, Kamis, dan Sabtu malam. Disarankan untuk memeriksa jadwal lokal karena dapat bervariasi.",
+                'roro_jonggrang': "Legenda Roro Jonggrang adalah cerita rakyat populer yang terkait dengan pembangunan Prambanan. Konon, seorang putri bernama Roro Jonggrang meminta Bandung Bondowoso untuk membangun seribu candi dalam semalam. Ketika dia mencoba menipu, dia dikutuk menjadi candi ke-1000 (arca Durga di Candi Siwa).",
+                'unesco': "Prambanan ditetapkan sebagai Situs Warisan Dunia UNESCO pada tahun 1991, mengakui nilai universal dan pentingnya bagi warisan manusia.",
+                'accessibility': "Prambanan mudah diakses dari Yogyakarta dengan mobil, bus, atau kereta api. Banyak operator tur menawarkan paket perjalanan.",
+                'tips': "Kenakan pakaian yang sopan, bawa topi dan air minum, gunakan tabir surya, dan pertimbangkan untuk menyewa pemandu lokal untuk wawasan yang lebih dalam. Datanglah pagi atau sore untuk pengalaman terbaik.",
+                'tickets': "Harga tiket masuk Prambanan bervariasi. Untuk wisatawan domestik: Dewasa Rp 50.000, Anak-anak/Pelajar Rp 25.000. Untuk wisatawan mancanegara: Dewasa USD 25, Anak-anak USD 15.",
+                'why_this_website': "Website PHICA (Prambanan Historical and Cultural Adventure) ini dibuat dengan tujuan utama untuk mempromosikan dan melestarikan warisan budaya Candi Prambanan. Kami percaya bahwa situs bersejarah yang megah ini harus dapat diakses dan dipahami oleh khalayak yang lebih luas, baik wisatawan domestik maupun internasional. Melalui platform ini, kami ingin menyediakan informasi yang komprehensif dan akurat mengenai sejarah, arsitektur, lokasi, jam buka, harga tiket, serta berbagai daya tarik lainnya dari Prambanan. Kami juga berharap dapat menginspirasi lebih banyak orang untuk mengunjungi dan merasakan langsung keindahan serta kedalaman spiritual candi ini. Fitur multibahasa dan chatbot interaktif dirancang untuk memudahkan pengunjung dari berbagai latar belakang bahasa dalam menjelajahi informasi dan mendapatkan jawaban atas pertanyaan mereka, menjadikan pengalaman perencanaan kunjungan mereka lebih lancar dan menyenangkan.",
+                'thanks': "Sama-sama! Senang bisa membantu. Jika ada pertanyaan lain, jangan ragu untuk bertanya.",
+                'default': "Maaf, saya tidak yakin bisa menjawab pertanyaan Anda secara spesifik. Saya bisa memberikan informasi umum tentang Prambanan, sejarahnya, lokasi, jam buka, harga tiket, atau candi-candi utamanya. Topik apa yang ingin Anda ketahui?"
+            },
+            'en': {
+                'general': "Prambanan is the largest Hindu temple complex in Indonesia, dedicated to the Trimurti (Brahma, Vishnu, and Shiva). It is a UNESCO World Heritage Site and one of the most beautiful temples in Southeast Asia. The temple complex occupies an area of approximately 39.8 hectares.",
+                'history': "Prambanan was built around 850 CE during the reign of Rakai Pikatan of the Sanjaya Dynasty. Its construction likely marked the return of Hindu power in Central Java and served as a rival to the Buddhist Borobudur temple. The temple was abandoned around the 10th century after the royal court moved to East Java, and was severely damaged by an earthquake in the 16th century. Major restoration efforts began in the early 20th century.",
+                'location': "Prambanan is located at Jl. Raya Solo - Yogyakarta No.16, Kranggan, Bokoharjo, Kec. Prambanan, Sleman Regency, Special Region of Yogyakarta, Indonesia. It's approximately 17 km (10.5 miles) east of Yogyakarta.",
+                'hours': "Prambanan Temple is open daily from 06:00 AM to 05:00 PM. The best time to visit is early morning (06:00 - 08:00 AM) to avoid crowds and heat, or late afternoon (04:00 - 05:00 PM) for stunning sunset views.",
+                'main_temples': "The Prambanan complex features three main temples dedicated to the Trimurti: Shiva Temple (the largest, 47 meters tall), Brahma Temple (south of Shiva), and Vishnu Temple (north of Shiva). There are also smaller temples for the deities' vehicles (wahana) and thousands of perwara (ancillary) temples.",
+                'shiva_temple': "Shiva Mahadeva Temple is the central and largest temple at Prambanan, dedicated to Shiva the Destroyer. Its height is approximately 47 meters (154 feet). Its walls are adorned with exquisite relief carvings depicting the Ramayana epic. Inside, visitors can find statues of Shiva Mahadeva, his consort Durga Mahisasuramardini (believed to be Roro Jonggrang), Agastya, and Ganesha.",
+                'brahma_temple': "Brahma Temple is dedicated to Brahma the Creator. Its reliefs continue the Ramayana story from the Shiva Temple.",
+                'vishnu_temple': "Vishnu Temple is dedicated to Vishnu the Preserver. Its walls are decorated with reliefs from the Krishnayana epic.",
+                'ramayana_ballet': "The Ramayana Ballet performance is a major attraction at Prambanan, showcasing the Ramayana story with the illuminated temple as a backdrop. It's typically held on Tuesday, Thursday, and Saturday evenings. It's advisable to check local schedules as they can vary.",
+                'roro_jonggrang': "The legend of Roro Jonggrang is a popular folklore associated with the construction of Prambanan. It tells of Princess Roro Jonggrang who challenged Bandung Bondowoso to build a thousand temples in one night. When she tried to trick him, she was cursed into becoming the 1000th temple (the Durga statue in Shiva Temple).",
+                'unesco': "Prambanan was designated a UNESCO World Heritage Site in 1991, recognizing its outstanding universal value and importance to human heritage.",
+                'accessibility': "Prambanan is easily accessible from Yogyakarta by car, bus, or train. Many tour operators offer travel packages.",
+                'tips': "Wear modest clothing, bring a hat and water, use sunscreen, and consider hiring a local guide for deeper insights. Visit early morning or late afternoon for the best experience.",
+                'tickets': "Prambanan entrance ticket prices vary. For domestic tourists: Adults IDR 50,000, Children/Students IDR 25,000. For international tourists: Adults USD 25, Children USD 15.",
+                'why_this_website': "This PHICA (Prambanan Historical and Cultural Adventure) website was created with the primary goal of promoting and preserving the cultural heritage of Prambanan Temple. We believe that this magnificent historical site should be accessible and understandable to a wider audience, both domestic and international tourists. Through this platform, we aim to provide comprehensive and accurate information regarding the history, architecture, location, opening hours, ticket prices, and various other attractions of Prambanan. We also hope to inspire more people to visit and experience firsthand the beauty and spiritual depth of this temple. The multilingual feature and interactive chatbot are designed to make it easier for visitors from various linguistic backgrounds to explore information and get answers to their questions, making their visit planning experience smoother and more enjoyable.",
+                'thanks': "You're welcome! Glad to be of assistance. Feel free to ask if you have any other questions.",
+                'default': "Sorry, I'm not sure I can answer your question specifically. I can provide general information about Prambanan, its history, location, opening hours, ticket prices, or main temples. What topic would you like to know about?"
+            }
+        };
+
+        // Function to update content based on selected language
+        function updateContentLanguage(lang) {
+            document.querySelectorAll('[data-lang-id]').forEach(element => {
+                if (lang === 'id') {
+                    element.textContent = element.getAttribute('data-lang-id');
+                } else {
+                    element.textContent = element.getAttribute('data-lang-en');
+                }
+            });
+            // Update placeholder for chatbot input field
+            const chatbotInputField = document.getElementById('chatbot-input-field');
+            if (chatbotInputField) { // Check if element exists
+                if (lang === 'id') {
+                    chatbotInputField.placeholder = "Ketik pesan Anda...";
+                } else {
+                    chatbotInputField.placeholder = "Type your message...";
+                }
+            }
+            // Update chatbot send button
+            const sendButton = document.getElementById('send-message-btn');
+            if (sendButton) { // Check if element exists
+                if (lang === 'id') {
+                    sendButton.textContent = "Kirim";
+                } else {
+                    sendButton.textContent = "Send";
+                }
+            }
+            // Update initial chatbot message
+            const initialBotMessage = document.querySelector('#chatbot-messages .message.bot');
+            if (initialBotMessage) {
+                if (lang === 'id') {
+                    initialBotMessage.textContent = "Halo! Saya PHICA Chatbot. Ada yang bisa saya bantu tentang Prambanan?";
+                } else {
+                    initialBotMessage.textContent = "Hello! I'm PHICA Chatbot. How can I help you with Prambanan?";
+                }
+            }
+
+            // Update quiz questions and options
+            document.querySelectorAll('.quiz-question').forEach(questionDiv => {
+                const questionTextElement = questionDiv.querySelector('p');
+                if (questionTextElement) {
+                    questionTextElement.textContent = lang === 'id' ? questionDiv.getAttribute('data-lang-id-q') : questionDiv.getAttribute('data-lang-en-q');
+                }
+
+                questionDiv.querySelectorAll('.quiz-options span').forEach(optionSpan => {
+                    const optionText = lang === 'id' ? optionSpan.getAttribute('data-lang-id-a') : optionSpan.getAttribute('data-lang-en-a');
+                    optionSpan.textContent = optionText;
+                });
+            });
+
+            // Update feedback form placeholders (if any remain, though iframe replaces form)
+            const nameInput = document.getElementById('name'); // These might not exist if form is replaced by iframe
+            const emailInput = document.getElementById('email');
+            const feedbackTextarea = document.getElementById('feedback-text');
+            const submitFeedbackBtn = document.querySelector('#feedback button[type="submit"]');
+
+            if (nameInput) nameInput.placeholder = lang === 'id' ? nameInput.getAttribute('data-lang-id-placeholder') : nameInput.getAttribute('data-lang-en-placeholder');
+            if (emailInput) emailInput.placeholder = lang === 'id' ? emailInput.getAttribute('data-lang-id-placeholder') : emailInput.getAttribute('data-lang-en-placeholder');
+            if (feedbackTextarea) feedbackTextarea.placeholder = lang === 'id' ? feedbackTextarea.getAttribute('data-lang-id-placeholder') : feedbackTextarea.getAttribute('data-lang-en-placeholder');
+            if (submitFeedbackBtn) submitFeedbackBtn.textContent = lang === 'id' ? submitFeedbackBtn.getAttribute('data-lang-id') : submitFeedbackBtn.getAttribute('data-lang-en');
+        }
+
+        // Language detection for chatbot (simple heuristic)
+        function detectLanguage(text) {
+            const indonesianKeywords = ['apa', 'bagaimana', 'dimana', 'kapan', 'berapa', 'jam', 'terima kasih', 'halo', 'candi', 'lokasi', 'sejarah', 'siapa', 'mengapa', 'kunjungan', 'tips', 'balet', 'roro', 'unesco', 'tiket', 'harga', 'ketinggian', 'luas', 'website ini'];
+            const englishKeywords = ['what', 'how', 'where', 'when', 'how much', 'hours', 'thank you', 'hello', 'temple', 'location', 'history', 'who', 'why', 'visit', 'tips', 'ballet', 'roro', 'unesco', 'ticket', 'price', 'height', 'area', 'this website'];
+
+            const lowerCaseText = text.toLowerCase();
+
+            const isIndonesian = indonesianKeywords.some(keyword => lowerCaseText.includes(keyword));
+            const isEnglish = englishKeywords.some(keyword => lowerCaseText.includes(keyword));
+
+            if (isIndonesian && !isEnglish) {
+                return 'id';
+            } else if (isEnglish && !isIndonesian) {
+                return 'en';
+            } else if (isIndonesian && isEnglish) { // If both languages detected, try to guess based on common words
+                const commonIndoWords = ['ini', 'itu', 'dan', 'yang', 'di'];
+                const commonEngWords = ['this', 'that', 'and', 'the', 'in'];
+                const indoCount = commonIndoWords.filter(word => lowerCaseText.includes(word)).length;
+                const engCount = commonEngWords.filter(word => lowerCaseText.includes(word)).length;
+                return (indoCount >= engCount) ? 'id' : 'en';
+            } else {
+                // Default to current selected language if no strong language indicator
+                return currentLang;
+            }
+        }
+
+        function getBotResponse(userMessage) {
+            const lowerCaseMessage = userMessage.toLowerCase();
+            const lang = detectLanguage(userMessage); // Use detected language for response
+            const knowledge = prambananKnowledge[lang];
+
+            // Keywords mapping to knowledge base topics
+            const keywordMap = {
+                // General
+                'prambanan': 'general', 'candi prambanan': 'general', 'about prambanan': 'general', 'apa itu prambanan': 'general', 'general info': 'general', 'luas wilayah': 'general', 'area': 'general',
+                // History
+                'sejarah': 'history', 'history': 'history', 'dibangun': 'history', 'built': 'history', 'kapan': 'history', 'when': 'history', 'abad': 'history', 'century': 'century', 'restorasi': 'history', 'restoration': 'history',
+                // Location
+                'lokasi': 'location', 'alamat': 'location', 'where': 'location', 'location': 'location', 'how to get there': 'location', 'akses': 'location', 'accessibility': 'accessibility',
+                // Hours
+                'jam buka': 'hours', 'buka jam berapa': 'hours', 'hours': 'hours', 'open time': 'hours', 'visiting hours': 'hours', 'waktu terbaik': 'hours',
+                // Main Temples
+                'candi utama': 'main_temples', 'main temples': 'main_temples', 'three temples': 'main_temples', 'kuil utama': 'main_temples',
+                // Specific Temples
+                'siwa': 'shiva_temple', 'shiva': 'shiva_temple', 'brahma': 'brahma_temple', 'wisnu': 'vishnu_temple', 'vishnu': 'vishnu_temple', 'candi siwa': 'shiva_temple', 'candi brahma': 'brahma_temple', 'candi wisnu': 'vishnu_temple', 'ketinggian siwa': 'shiva_temple', 'shiva height': 'shiva_temple',
+                // Ramayana Ballet
+                'ramayana ballet': 'ramayana_ballet', 'balet ramayana': 'ramayana_ballet', 'ramayana performance': 'ramayana_ballet', 'pertunjukan': 'ramayana_ballet', 'show': 'ramayana_ballet',
+                // Roro Jonggrang
+                'roro jonggrang': 'roro_jonggrang', 'legenda': 'roro_jonggrang', 'legend': 'roro_jonggrang', 'cerita rakyat': 'roro_jonggrang', 'folklore': 'folklore',
+                // UNESCO
+                'unesco': 'unesco', 'warisan dunia': 'unesco', 'world heritage': 'unesco',
+                // Tips
+                'tips': 'tips', 'saran': 'tips', 'advice': 'tips', 'what to wear': 'tips', 'apa yang harus dipakai': 'tips', 'persiapan': 'tips', 'preparation': 'preparation',
+                // Tickets
+                'tiket': 'tickets', 'harga tiket': 'tickets', 'ticket price': 'tickets', 'entrance fee': 'tickets', 'berapa harga': 'tickets', 'how much': 'tickets',
+                // Why This Website
+                'mengapa website ini': 'why_this_website', 'tujuan website': 'why_this_website', 'why this website': 'why_this_website', 'purpose of website': 'why_this_website', 'website ini dibuat untuk apa': 'why_this_website',
+                // Greetings & Thanks
+                'halo': 'greeting', 'hi': 'greeting', 'hello': 'greeting', 'hai': 'greeting',
+                'terima kasih': 'thanks', 'makasih': 'thanks', 'thank you': 'thanks', 'thanks': 'thanks'
+            };
+
+            // Check for direct keyword matches
+            for (const keyword in keywordMap) {
+                if (lowerCaseMessage.includes(keyword)) {
+                    const topic = keywordMap[keyword];
+                    return knowledge[topic];
+                }
+            }
+
+            // If no specific keyword match, try to find a general match or provide default
+            if (lowerCaseMessage.includes('prambanan')) {
+                return knowledge.general;
+            }
+            if (lowerCaseMessage.includes('bantu') || lowerCaseMessage.includes('help')) {
+                return knowledge.greeting;
+            }
+
+            // Default response if nothing matches
+            return knowledge.default;
+        }
+
+        // --- Loading Screen and Language Selection Logic ---
+        window.addEventListener('load', () => {
+            const loadingScreen = document.getElementById('loading-screen');
+            const langIdBtn = document.getElementById('lang-id-btn');
+            const langEnBtn = document.getElementById('lang-en-btn');
+
+            // Check if language preference is already set in localStorage
+            const storedLang = localStorage.getItem('phica_lang');
+            if (storedLang) {
+                currentLang = storedLang;
+                updateContentLanguage(currentLang);
+            } else {
+                // Default to 'id' if no language is stored
+                currentLang = 'id';
+                updateContentLanguage(currentLang);
+            }
+
+            // Hide loading screen after a delay
+            setTimeout(() => {
+                loadingScreen.classList.add('hidden');
+            }, 1500); // Adjust delay as needed
+
+            langIdBtn.addEventListener('click', () => {
+                currentLang = 'id';
+                localStorage.setItem('phica_lang', 'id');
+                updateContentLanguage('id');
+            });
+
+            langEnBtn.addEventListener('click', () => {
+                currentLang = 'en';
+                localStorage.setItem('phica_lang', 'en');
+                updateContentLanguage('en');
+            });
+        });
+
+        // --- Chatbot Logic (remains mostly the same) ---
+        const chatbotButton = document.getElementById('chatbot-button');
+        const chatbotWindow = document.getElementById('chatbot-window');
+        const closeChatbotBtn = document.getElementById('close-chatbot');
+        const chatbotMessages = document.getElementById('chatbot-messages');
+        const chatbotInputField = document.getElementById('chatbot-input-field');
+        const sendMessageBtn = document.getElementById('send-message-btn');
+
+        chatbotButton.addEventListener('click', () => {
+            chatbotWindow.classList.toggle('open');
+        });
+
+        closeChatbotBtn.addEventListener('click', () => {
+            chatbotWindow.classList.remove('open');
+        });
+
+        sendMessageBtn.addEventListener('click', sendMessage);
+        chatbotInputField.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        function sendMessage() {
+            const userMessage = chatbotInputField.value.trim();
+            if (userMessage === '') return;
+
+            appendMessage(userMessage, 'user');
+            chatbotInputField.value = '';
+            scrollToBottom();
+
+            setTimeout(() => {
+                const botResponse = getBotResponse(userMessage);
+                appendMessage(botResponse, 'bot');
+                scrollToBottom();
+            }, 500);
+        }
+
+        function appendMessage(text, sender) {
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add('message', sender);
+            messageDiv.textContent = text;
+            chatbotMessages.appendChild(messageDiv);
+        }
+
+        function scrollToBottom() {
+            chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
+        }
+
+        // --- Quiz Logic ---
+        const quizForm = document.getElementById('prambanan-quiz-form');
+        const quizResultsDiv = document.getElementById('quiz-results');
+        const correctScoreSpan = document.getElementById('correct-score');
+        const incorrectScoreSpan = document.getElementById('incorrect-score');
+        const answersReviewDiv = document.getElementById('answers-review');
+
+        const quizQuestions = [
+            {
+                id: 'q1',
+                question_id: "1. Candi Prambanan didedikasikan untuk Trimurti Hindu. Siapakah Trimurti tersebut?",
+                question_en: "1. Prambanan Temple is dedicated to the Hindu Trimurti. Who are they?",
+                options_id: ["a) Brahma, Wisnu, dan Siwa", "b) Rama, Sita, dan Laksmana", "c) Buddha, Dharma, dan Sangha", "d) Ganesha, Durga, dan Agastya"],
+                options_en: ["a) Brahma, Vishnu, and Shiva", "b) Rama, Sita, and Lakshmana", "c) Buddha, Dharma, and Sangha", "d) Ganesha, Durga, and Agastya"],
+                answer: 'a'
+            },
+            {
+                id: 'q2',
+                question_id: "2. Pada abad ke berapa Candi Prambanan diyakini mulai dibangun?",
+                question_en: "2. In which century is Prambanan Temple believed to have started construction?",
+                options_id: ["a) Abad ke-7", "b) Abad ke-8", "c) Abad ke-9", "d) Abad ke-10"],
+                options_en: ["a) 7th Century", "b) 8th Century", "c) 9th Century", "d) 10th Century"],
+                answer: 'c'
+            },
+            {
+                id: 'q3',
+                question_id: "3. Candi utama dan terbesar di kompleks Prambanan didedikasikan untuk dewa siapa?",
+                question_en: "3. The central and largest temple in the Prambanan complex is dedicated to which deity?",
+                options_id: ["a) Brahma", "b) Wisnu", "c) Siwa", "d) Ganesha"],
+                options_en: ["a) Brahma", "b) Vishnu", "c) Shiva", "d) Ganesha"],
+                answer: 'c'
+            },
+            {
+                id: 'q4',
+                question_id: "4. Berapa ketinggian Candi Siwa di Prambanan?",
+                question_en: "4. What is the height of Shiva Temple in Prambanan?",
+                options_id: ["a) Sekitar 30 meter", "b) Sekitar 47 meter", "c) Sekitar 60 meter", "d) Sekitar 75 meter"],
+                options_en: ["a) Approximately 30 meters", "b) Approximately 47 meters", "c) Approximately 60 meters", "d) Approximately 75 meters"],
+                answer: 'b'
+            },
+            {
+                id: 'q5',
+                question_id: "5. Kapan Candi Prambanan ditetapkan sebagai Situs Warisan Dunia UNESCO?"
+                ,question_en: "5. When was Prambanan Temple designated as a UNESCO World Heritage Site?",
+                options_id: ["a) 1975", "b) 1985", "c) 1991", "d) 2006"],
+                options_en: ["a) 1975", "b) 1985", "c) 1991", "d) 2006"],
+                answer: 'c'
+            }
+        ];
+
+        quizForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            checkQuiz();
+        });
+
+        function checkQuiz() {
+            let correctAnswers = 0;
+            let incorrectAnswers = 0;
+            answersReviewDiv.innerHTML = ''; // Clear previous results
+
+            quizQuestions.forEach((q, index) => {
+                const selectedOption = document.querySelector(`input[name="${q.id}"]:checked`);
+                const questionNumber = index + 1;
+                const questionText = currentLang === 'id' ? q.question_id : q.question_en;
+                const correctOptionFullText = currentLang === 'id' ? q.options_id.find(opt => opt.startsWith(q.answer)) : q.options_en.find(opt => opt.startsWith(q.answer));
+
+                const reviewItem = document.createElement('div');
+                reviewItem.classList.add('mb-3', 'pb-3', 'border-b', 'border-gray-200');
+
+                let userAnswerText = currentLang === 'id' ? "Anda belum menjawab." : "You did not answer.";
+                let isCorrect = false;
+
+                if (selectedOption) {
+                    const selectedValue = selectedOption.value;
+                    userAnswerText = currentLang === 'id' ? `Pilihan Anda: ${selectedOption.nextElementSibling.textContent}` : `Your choice: ${selectedOption.nextElementSibling.textContent}`;
+                    if (selectedValue === q.answer) {
+                        correctAnswers++;
+                        isCorrect = true;
+                    } else {
+                        incorrectAnswers++;
+                    }
+                } else {
+                    incorrectAnswers++; // If not answered, it's incorrect
+                }
+
+                reviewItem.innerHTML = `
+                    <p class="font-semibold">${questionText}</p>
+                    <p class="${isCorrect ? 'user-answer-correct' : 'user-answer-incorrect'}">${userAnswerText}</p>
+                    <p class="text-gray-600">${currentLang === 'id' ? 'Jawaban Benar: ' : 'Correct Answer: '} <span class="correct-answer-text">${correctOptionFullText}</span></p>
+                `;
+                answersReviewDiv.appendChild(reviewItem);
+            });
+
+            correctScoreSpan.textContent = correctAnswers;
+            incorrectScoreSpan.textContent = incorrectAnswers;
+            quizResultsDiv.classList.remove('hidden');
+            quizResultsDiv.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // --- Quiz Visibility Logic ---
+        const navQuizLink = document.getElementById('nav-quiz-link');
+        const quizSection = document.getElementById('quiz');
+
+        navQuizLink.addEventListener('click', (e) => {
+            e.preventDefault(); // Prevent default anchor link behavior
+            quizSection.classList.toggle('hidden'); // Toggle visibility
+            if (!quizSection.classList.contains('hidden')) {
+                // If quiz is now visible, scroll to it
+                quizSection.scrollIntoView({ behavior: 'smooth' });
+            }
+        });
+
+        // --- Feedback Visibility Logic ---
+        const navFeedbackLink = document.getElementById('nav-feedback-link');
+        const feedbackSection = document.getElementById('feedback');
+
+        navFeedbackLink.addEventListener('click', (e) => {
+            e.preventDefault(); // Prevent default anchor link behavior
+            feedbackSection.classList.toggle('hidden'); // Toggle visibility
+            if (!feedbackSection.classList.contains('hidden')) {
+                // If feedback is now visible, scroll to it
+                feedbackSection.scrollIntoView({ behavior: 'smooth' });
+            }
+        });
+
+        // --- MODERN ANIMATION JAVASCRIPT ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // Entry animation for sections
+            const sectionsToAnimate = document.querySelectorAll('.animate-entry');
+
+            const entryObserverOptions = {
+                root: null,
+                rootMargin: '0px',
+                threshold: 0.1 // Trigger animation when 10% of the element is visible
+            };
+
+            const entryObserver = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        observer.unobserve(entry.target); // Stop observing after animation is triggered
+                    }
+                });
+            }, entryObserverOptions);
+
+            sectionsToAnimate.forEach(section => {
+                entryObserver.observe(section);
+            });
+
+            // Navigation link active/click effect and smooth scroll
+            document.querySelectorAll('nav a').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    // Prevent default link behavior only if it's not the quiz or feedback link
+                    // as their visibility is handled by custom logic
+                    if (this.id !== 'nav-quiz-link' && this.id !== 'nav-feedback-link') {
+                        e.preventDefault(); 
+                    }
+
+                    // Remove 'active-nav-link' from all links
+                    document.querySelectorAll('nav a').forEach(link => {
+                        link.classList.remove('active-nav-link');
+                    });
+                    // Add 'active-nav-link' to the clicked link
+                    this.classList.add('active-nav-link');
+
+                    const targetId = this.getAttribute('href');
+                    const targetSection = document.querySelector(targetId);
+
+                    if (targetSection && !targetSection.classList.contains('hidden')) {
+                        // Remove highlight class from all sections first
+                        document.querySelectorAll('.highlight-section').forEach(sec => {
+                            sec.classList.remove('highlight-section');
+                        });
+
+                        // Add highlight class to the target section
+                        targetSection.classList.add('highlight-section');
+
+                        // Scroll to the section
+                        targetSection.scrollIntoView({
+                            behavior: 'smooth'
+                        });
+
+                        // Remove highlight class after animation completes
+                        setTimeout(() => {
+                            targetSection.classList.remove('highlight-section');
+                        }, 800); // Match CSS animation duration
+                    }
+                });
+            });
+
+            // Timeline item staggered entry animation
+            const timelineItems = document.querySelectorAll('.timeline-item');
+
+            const timelineObserverOptions = {
+                root: null,
+                rootMargin: '0px',
+                threshold: 0.2 // Trigger animation when 20% of the item is visible
+            };
+
+            const timelineObserver = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, timelineObserverOptions);
+
+            timelineItems.forEach(item => {
+                timelineObserver.observe(item);
+            });
+        });
+    </script>
+</body>
+</html>
